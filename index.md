@@ -8,6 +8,7 @@ spectroscopy analysis using the tidy data philosophy.
 You can install from CRAN (0.1.0):
 
 ``` r
+
 install.packages("tidyspec")
 ```
 
@@ -15,6 +16,7 @@ You can install the development version of tidyspec from
 [GitHub](https://github.com/) with:
 
 ``` r
+
 # install.packages("devtools")
 devtools::install_github("marceelrf/tidyspec")
 ```
@@ -63,12 +65,14 @@ wavenumber column with `check_wn_col`.
 This is a basic example which shows you how to solve a common problem:
 
 ``` r
+
 library(tidyspec)
 ```
 
 ### The data
 
 ``` r
+
 head(CoHAspec)
 #> # A tibble: 6 x 5
 #>   Wavenumber CoHA01 CoHA025 CoHA05 CoHA100
@@ -84,6 +88,7 @@ head(CoHAspec)
 ### Set the wavenumber column
 
 ``` r
+
 set_spec_wn("Wavenumber")
 #> Successfully set 'Wavenumber' as the default wavenumber column.
 
@@ -94,6 +99,7 @@ check_wn_col()
 ### Plot the data
 
 ``` r
+
 spec_smartplot(CoHAspec)
 #> Warning: wn_col not specified. Using default value: Wavenumber.
 #> This message is shown at most once every 2 hours.
@@ -108,6 +114,7 @@ spec_smartplot(CoHAspec)
 ### Convert to trasmittance
 
 ``` r
+
 CoHAspec |>
     spec_abs2trans() |>
     spec_smartplot(type = "transmittance")
@@ -119,6 +126,7 @@ plot](reference/figures/README-plot_the_data_in_transmittance-1.png)
 ### Select the spectra
 
 ``` r
+
 spec_select(CoHAspec, CoHA01) |>
   spec_smartplot(geom = "line")
 ```

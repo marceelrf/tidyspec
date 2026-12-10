@@ -48,7 +48,7 @@ pca_result <- spec_pca(CoHAspec)
 summary(pca_result)
 #> Importance of components:
 #>                            PC1     PC2     PC3       PC4
-#> Standard deviation     38.3080 18.1977 8.32702 3.398e-14
+#> Standard deviation     38.3080 18.1977 8.32702 3.288e-14
 #> Proportion of Variance  0.7856  0.1773 0.03712 0.000e+00
 #> Cumulative Proportion   0.7856  0.9629 1.00000 1.000e+00
 # }

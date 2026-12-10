@@ -20,13 +20,13 @@ Source:
 [`DESCRIPTION`](https://github.com/marceelrf/tidyspec/blob/master/DESCRIPTION)
 
 Ferreira M (2026). *tidyspec: Spectroscopy Analysis Using the Tidy Data
-Philosophy*. R package version 0.4.0,
+Philosophy*. R package version 0.5.0,
 <https://marceelrf.github.io/tidyspec>.
 
     @Manual{,
       title = {tidyspec: Spectroscopy Analysis Using the Tidy Data Philosophy},
       author = {Marcel Ferreira},
       year = {2026},
-      note = {R package version 0.4.0},
+      note = {R package version 0.5.0},
       url = {https://marceelrf.github.io/tidyspec},
     }

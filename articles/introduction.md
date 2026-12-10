@@ -28,6 +28,7 @@ for both beginners and advanced users.
 ## Instalation
 
 ``` r
+
 remotes::install_github("marceelrf/tidyspec")
 ```
 
@@ -75,6 +76,7 @@ Interactive preview (`{Plotly}`).
 Import from .csv, .txt, .xlsx, etc.
 
 ``` r
+
 library(tidyspec)
 library(tidyverse)
 ```
@@ -92,6 +94,7 @@ Values: Absorbance/intensity measurements.
 Here’s a preview of the data:
 
 ``` r
+
 CoHAspec
 #> # A tibble: 1,868 × 5
 #>    Wavenumber CoHA01 CoHA025 CoHA05 CoHA100
@@ -116,6 +119,7 @@ defining the column that contains the wave numbers. User can check the
 wavenumber column with `check_wn_col`.
 
 ``` r
+
 set_spec_wn("Wavenumber")
 #> Successfully set 'Wavenumber' as the default wavenumber column.
 check_wn_col()
@@ -133,6 +137,7 @@ after each operation. That’s why we created the `spec_smartplot` and
 user to navigate through the values of the different data.
 
 ``` r
+
 spec_smartplot(CoHAspec)
 #> Warning: wn_col not specified. Using default value: Wavenumber.
 #> This message is shown at most once every 2 hours.
@@ -148,6 +153,7 @@ samples](introduction_files/figure-html/unnamed-chunk-6-1.png)
 Static spectral plot showing all samples
 
 ``` r
+
 spec_smartplotly(CoHAspec,geom = "line")
 ```
 
@@ -158,6 +164,7 @@ to create a `ggplot2` extension for high-level spectroscopy graphics.
 For now, you can produce `ggplot2` graphs by pivoting the data:
 
 ``` r
+
 CoHAspec %>% 
   tidyr::pivot_longer(cols = -Wavenumber,
                       names_to = "spectrums",
@@ -177,6 +184,7 @@ The functions `spec_abs2trans` and `spec_trans2abs` are designed to
 easily convert the spectras.
 
 ``` r
+
 CoHAspec %>% 
     spec_abs2trans() %>%
     spec_smartplot()
@@ -185,6 +193,7 @@ CoHAspec %>%
 ![](introduction_files/figure-html/unnamed-chunk-9-1.png)
 
 ``` r
+
 CoHAspec %>% 
     spec_abs2trans() %>%
     spec_trans2abs() %>%
@@ -201,6 +210,7 @@ keep/discard using
 [`dplyr::select`](https://dplyr.tidyverse.org/reference/select.html).
 
 ``` r
+
 CoHAspec %>% 
     dplyr::select(Wavenumber,CoHA100) %>%
     tidyspec::spec_smartplot()
@@ -214,6 +224,7 @@ operations, we decided to develop `spec_select` which simplifies the
 process.
 
 ``` r
+
 CoHAspec %>% 
     tidyspec::spec_select(CoHA100) %>%
     tidyspec::spec_smartplot()
@@ -228,6 +239,7 @@ spectrum can be done using
 [`dplyr::filter`](https://dplyr.tidyverse.org/reference/filter.html).
 
 ``` r
+
 CoHAspec_filt <- 
     CoHAspec %>% 
     tidyspec::spec_select(CoHA100) %>%
@@ -238,6 +250,7 @@ CoHAspec_filt <-
 `spec_filter` simplifies the process of filtering the desired regions.
 
 ``` r
+
 CoHAspec_filt <- 
     CoHAspec %>% 
     spec_select(CoHA100) %>%
@@ -283,6 +296,7 @@ spectral peaks.
 - `degree`: Polynomial degree for smoothing (default: 2)
 
 ``` r
+
 CoHAspec_filt %>% 
   spec_smooth_avg() %>%
   spec_smartplot(geom = "line")
@@ -319,6 +333,7 @@ noise.
 - `degree`: Degree of differentiation (default: 0 = smoothing only)
 
 ``` r
+
 CoHAspec_filt %>% 
   spec_smooth_sga() %>%
   spec_smartplot(geom = "line")
@@ -359,6 +374,7 @@ function accepts the following arguments:
 Example:
 
 ``` r
+
 CoHAspec_filt %>% 
     tidyspec::spec_smooth_sga() %>%
     spec_diff(degree = 2) %>%
@@ -420,6 +436,7 @@ The following example demonstrates baseline correction applied to a
 specific wavelength range:
 
 ``` r
+
 CoHAspec_filt %>% 
     spec_smooth_sga() %>%
     spec_blc_rollingBall(wn_min = 1030,
@@ -445,6 +462,7 @@ estimated baseline using
 [`spec_bl_rollingBall()`](https://marceelrf.github.io/tidyspec/reference/spec_bl_rollingBall.md):
 
 ``` r
+
 CoHAspec_filt %>% 
     spec_smooth_sga() %>%
     spec_bl_rollingBall(wn_col = "Wavenumber",
@@ -467,6 +485,7 @@ For a comprehensive view of the correction process, we can overlay the
 original spectrum with the estimated baseline:
 
 ``` r
+
 bl <- CoHAspec_filt %>% 
     spec_smooth_sga() %>%
     spec_bl_rollingBall(wn_col = "Wavenumber",
@@ -517,6 +536,7 @@ For demonstration purposes, we’ll work with a specific spectral region
 that contains relevant analytical information:
 
 ``` r
+
 CoHAspec_region <- CoHAspec  %>%
     dplyr::filter(Wavenumber > 1300,
                 Wavenumber < 1950) 
@@ -545,6 +565,7 @@ For each spectrum, the transformation is:
 - Preserves the original spectral shape
 
 ``` r
+
 CoHAspec_region %>%
     spec_norm_01() %>% 
     spec_smartplot(geom = "line")
@@ -576,6 +597,7 @@ The user can set any min and max value with the
 function:
 
 ``` r
+
 CoHAspec_region %>%
     spec_norm_minmax(min = 1, max = 2) %>% 
     spec_smartplot(geom = "line")
@@ -600,6 +622,7 @@ For each spectrum, the transformation is:
 #### Application
 
 ``` r
+
 CoHAspec_region %>%
     spec_norm_var() %>% 
     spec_smartplot(geom = "line")
@@ -630,9 +653,9 @@ Standardization is appropriate when:
 The choice between scaling methods depends on your analytical
 objectives:
 
-| Method          | Best for                                      | Preserves           | Emphasizes           |
-|-----------------|-----------------------------------------------|---------------------|----------------------|
-| Min-Max (0-1)   | Pattern recognition, visual comparison        | Spectral shape      | Relative intensities |
+| Method | Best for | Preserves | Emphasizes |
+|----|----|----|----|
+| Min-Max (0-1) | Pattern recognition, visual comparison | Spectral shape | Relative intensities |
 | Standardization | Multivariate analysis, variance-based methods | Spectral variations | Deviations from mean |
 
 ## Integration with tidyverse
@@ -663,6 +686,7 @@ First, we prepare our spectral data by focusing on a specific region and
 applying initial smoothing:
 
 ``` r
+
 dados_1030_1285 <- CoHAspec_filt %>% 
     tidyspec::spec_smooth_sga() %>%
     dplyr::filter(Wavenumber <= 1285, Wavenumber >= 1030)
@@ -674,6 +698,7 @@ which generates all possible combinations of the specified parameter
 values:
 
 ``` r
+
 params <- tidyr::crossing(ws_val = c(2,4,6,8,10,12),
                           wm_val = c(10, 25, 40, 50))
 params 
@@ -706,6 +731,7 @@ we can efficiently apply baseline correction to each parameter
 combination:
 
 ``` r
+
 df <- params %>%
     dplyr::mutate(spectra = list(dados_1030_1285)) %>%
     dplyr::mutate(spectra_blc = purrr::pmap(list(spectra, ws_val, wm_val),
@@ -735,6 +761,7 @@ The final step involves creating comparative visualizations to assess
 the effect of different parameter combinations:
 
 ``` r
+
 library(gridExtra)
 #> 
 #> Attaching package: 'gridExtra'
@@ -748,30 +775,35 @@ grid.arrange(grobs = df$plot[1:4], nrow = 2, ncol = 2)
 ![](introduction_files/figure-html/unnamed-chunk-28-1.png)
 
 ``` r
+
 grid.arrange(grobs = df$plot[5:8], nrow = 2, ncol = 2)
 ```
 
 ![](introduction_files/figure-html/unnamed-chunk-28-2.png)
 
 ``` r
+
 grid.arrange(grobs = df$plot[9:12], nrow = 2, ncol = 2)
 ```
 
 ![](introduction_files/figure-html/unnamed-chunk-28-3.png)
 
 ``` r
+
 grid.arrange(grobs = df$plot[13:16], nrow = 2, ncol = 2)
 ```
 
 ![](introduction_files/figure-html/unnamed-chunk-28-4.png)
 
 ``` r
+
 grid.arrange(grobs = df$plot[17:20], nrow = 2, ncol = 2)
 ```
 
 ![](introduction_files/figure-html/unnamed-chunk-28-5.png)
 
 ``` r
+
 grid.arrange(grobs = df$plot[21:24], nrow = 2, ncol = 2)
 ```
 

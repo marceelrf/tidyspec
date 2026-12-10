@@ -61,6 +61,15 @@ Functions for baseline correction and extraction
   : Extract Rubberband Baseline from Spectral Data
 - [`spec_bl_rollingBall()`](https://marceelrf.github.io/tidyspec/reference/spec_bl_rollingBall.md)
   : Extract Rolling Ball Baseline from Spectral Data
+- [`spec_bl_splineAnchor()`](https://marceelrf.github.io/tidyspec/reference/spec_bl_splineAnchor.md)
+  : Extract Anchor-Point Spline Baseline from Spectral Data
+- [`spec_bl_splineIter()`](https://marceelrf.github.io/tidyspec/reference/spec_bl_splineIter.md)
+  : Extract Iterative Smoothing-Spline Baseline from Spectral Data
+- [`spec_blc_splineAnchor()`](https://marceelrf.github.io/tidyspec/reference/spec_blc_splineAnchor.md)
+  : Apply Anchor-Point Spline Baseline Correction to Spectral Data
+- [`spec_blc_splineIter()`](https://marceelrf.github.io/tidyspec/reference/spec_blc_splineIter.md)
+  : Apply Iterative Smoothing-Spline Baseline Correction to Spectral
+  Data
 - [`demo_rolling_ball()`](https://marceelrf.github.io/tidyspec/reference/demo_rolling_ball.md)
   : Usage Example and Test
 - [`plot_rolling_ball()`](https://marceelrf.github.io/tidyspec/reference/plot_rolling_ball.md)
