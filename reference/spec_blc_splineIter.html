@@ -52,6 +52,7 @@ spectrum.</p>
 <span>  wn_max <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  df <span class="op">=</span> <span class="fl">10</span>,</span>
 <span>  spar <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  threshold <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  max_iter <span class="op">=</span> <span class="fl">100</span>,</span>
 <span>  tol <span class="op">=</span> <span class="fl">1e-04</span>,</span>
 <span>  is_abs <span class="op">=</span> <span class="cn">TRUE</span></span>
@@ -86,6 +87,15 @@ when `spar` is given.</p></dd>
 <dt id="arg-spar">spar<a class="anchor" aria-label="anchor" href="#arg-spar"></a></dt>
 <dd><p>Optional smoothing parameter passed to [stats::smooth.spline()]
 (typically between 0 and 1; higher is smoother). Overrides `df`.</p></dd>
+
+
+<dt id="arg-threshold">threshold<a class="anchor" aria-label="anchor" href="#arg-threshold"></a></dt>
+<dd><p>Non-negative number. Points above the fit plus
+`threshold` residual standard deviations are clipped at each iteration.
+The default, 1, is the IModPoly rule and keeps the baseline within the
+noise. Lower values (e.g. 0.25-0.5) push the baseline down and help in
+narrow, band-dense regions such as 900-1800 cm-1, usually at the cost of
+more iterations; 0 behaves like the original ModPoly.</p></dd>
 
 
 <dt id="arg-max-iter">max_iter<a class="anchor" aria-label="anchor" href="#arg-max-iter"></a></dt>

@@ -2,11 +2,12 @@
 
 Estimates the baseline of each spectrum by iteratively fitting a
 smoothing spline (\[stats::smooth.spline()\]) and clipping the points
-that lie above the fit plus one standard deviation of the residuals.
-Peaks are progressively removed until the residual standard deviation
-stabilises. This is the spline analogue of the improved modified
-polynomial fitting (IModPoly) approach and copes better with irregular
-baselines than a single low-order polynomial. Returns only the baseline.
+that lie above the fit plus \`threshold\` standard deviations of the
+residuals. Peaks are progressively removed until the residual standard
+deviation stabilises. This is the spline analogue of the improved
+modified polynomial fitting (IModPoly) approach and copes better with
+irregular baselines than a single low-order polynomial. Returns only the
+baseline.
 
 ## Usage
 
@@ -18,6 +19,7 @@ spec_bl_splineIter(
   wn_max = NULL,
   df = 10,
   spar = NULL,
+  threshold = 1,
   max_iter = 100,
   tol = 1e-04,
   is_abs = TRUE
@@ -51,6 +53,15 @@ spec_bl_splineIter(
 
   Optional smoothing parameter passed to \[stats::smooth.spline()\]
   (typically between 0 and 1; higher is smoother). Overrides \`df\`.
+
+- threshold:
+
+  Non-negative number. Points above the fit plus \`threshold\` residual
+  standard deviations are clipped at each iteration. The default, 1, is
+  the IModPoly rule and keeps the baseline within the noise. Lower
+  values (e.g. 0.25-0.5) push the baseline down and help in narrow,
+  band-dense regions such as 900-1800 cm-1, usually at the cost of more
+  iterations; 0 behaves like the original ModPoly.
 
 - max_iter:
 
@@ -106,4 +117,23 @@ spec_bl_splineIter(CoHAspec, wn_col = "Wavenumber", df = 8)
 #>  9       415.  0.739   0.788  0.688   0.530
 #> 10       417.  0.739   0.788  0.689   0.531
 #> # ℹ 1,858 more rows
+
+# band-dense fingerprint region: stiffer spline, lower threshold
+CoHAspec |>
+  spec_bl_splineIter(wn_col = "Wavenumber", wn_min = 900, wn_max = 1800,
+                     df = 4, threshold = 0.5, max_iter = 200)
+#> # A tibble: 467 × 5
+#>    Wavenumber CoHA01 CoHA025 CoHA05 CoHA100
+#>         <dbl>  <dbl>   <dbl>  <dbl>   <dbl>
+#>  1       901.   1.03    1.14   1.10   0.996
+#>  2       903.   1.03    1.14   1.10   0.995
+#>  3       904.   1.03    1.14   1.10   0.995
+#>  4       906.   1.03    1.13   1.10   0.994
+#>  5       908.   1.03    1.13   1.10   0.993
+#>  6       910.   1.03    1.13   1.10   0.993
+#>  7       912.   1.02    1.13   1.10   0.992
+#>  8       914.   1.02    1.13   1.10   0.992
+#>  9       916.   1.02    1.13   1.10   0.991
+#> 10       918.   1.02    1.13   1.10   0.990
+#> # ℹ 457 more rows
 ```
