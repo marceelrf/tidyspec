@@ -11,6 +11,7 @@ spec_blc_splineIter(
   wn_max = NULL,
   df = 10,
   spar = NULL,
+  threshold = 1,
   max_iter = 100,
   tol = 1e-04,
   is_abs = TRUE
@@ -32,6 +33,13 @@ when `spar` is given.}
 
 \item{spar}{Optional smoothing parameter passed to [stats::smooth.spline()]
 (typically between 0 and 1; higher is smoother). Overrides `df`.}
+
+\item{threshold}{Non-negative number. Points above the fit plus
+`threshold` residual standard deviations are clipped at each iteration.
+The default, 1, is the IModPoly rule and keeps the baseline within the
+noise. Lower values (e.g. 0.25-0.5) push the baseline down and help in
+narrow, band-dense regions such as 900-1800 cm-1, usually at the cost of
+more iterations; 0 behaves like the original ModPoly.}
 
 \item{max_iter}{Maximum number of iterations. Default is 100.}
 

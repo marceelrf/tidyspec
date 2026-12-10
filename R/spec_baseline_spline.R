@@ -156,12 +156,14 @@
 
 # Iterative smoothing-spline baseline for ONE spectrum.
 # Spline analogue of IModPoly (Zhao et al. 2007): at each iteration a
-# smoothing spline is fitted and points above fit + sd(residuals) are clipped
-# to that level, so peaks are progressively removed. Converges on the relative
-# change of sd(residuals).
+# smoothing spline is fitted and points above fit + threshold * sd(residuals)
+# are clipped to that level, so peaks are progressively removed. Converges on
+# the relative change of sd(residuals). threshold = 1 is IModPoly; lower values
+# push the baseline down (useful in band-dense regions); 0 behaves like ModPoly.
 .bl_spline_iter_vec <- function(y, x,
                                 df = 10,
                                 spar = NULL,
+                                threshold = 1,
                                 max_iter = 100,
                                 tol = 1e-4) {
 
@@ -193,9 +195,9 @@
     bl      <- stats::predict(fit_spline(y_work), xo)$y
     dev_new <- stats::sd(y_work - bl)
 
-    # IModPoly rule: points above fit + DEV are clipped to fit + DEV, so the
-    # baseline stays in the middle of the noise instead of sinking below it
-    y_work <- pmin(y_work, bl + dev_new)
+    # IModPoly rule: points above fit + threshold * DEV are clipped to that
+    # level, so the baseline stays within the noise instead of sinking below it
+    y_work <- pmin(y_work, bl + threshold * dev_new)
 
     delta <- abs(dev_new - dev) / max(dev_new, .Machine$double.eps)
     dev   <- dev_new
@@ -228,7 +230,10 @@
 }
 
 # Argument checks shared by the iterative functions
-.check_iter_args <- function(df, spar, max_iter, tol) {
+.check_iter_args <- function(df, spar, threshold, max_iter, tol) {
+  if (!is.numeric(threshold) || length(threshold) != 1 || threshold < 0) {
+    stop("'threshold' must be a single non-negative number.")
+  }
   if (is.null(spar) && (!is.numeric(df) || length(df) != 1 || df <= 1)) {
     stop("'df' must be a single number greater than 1.")
   }
@@ -370,7 +375,7 @@ spec_blc_splineAnchor <- function(.data,
 #'
 #' Estimates the baseline of each spectrum by iteratively fitting a smoothing
 #' spline ([stats::smooth.spline()]) and clipping the points that lie above
-#' the fit plus one standard deviation of the residuals. Peaks are
+#' the fit plus `threshold` standard deviations of the residuals. Peaks are
 #' progressively removed until the residual standard deviation stabilises.
 #' This is the spline analogue of the improved modified polynomial fitting
 #' (IModPoly) approach and copes better with irregular baselines than a single
@@ -383,6 +388,12 @@ spec_blc_splineAnchor <- function(.data,
 #'   when `spar` is given.
 #' @param spar Optional smoothing parameter passed to [stats::smooth.spline()]
 #'   (typically between 0 and 1; higher is smoother). Overrides `df`.
+#' @param threshold Non-negative number. Points above the fit plus
+#'   `threshold` residual standard deviations are clipped at each iteration.
+#'   The default, 1, is the IModPoly rule and keeps the baseline within the
+#'   noise. Lower values (e.g. 0.25-0.5) push the baseline down and help in
+#'   narrow, band-dense regions such as 900-1800 cm-1, usually at the cost of
+#'   more iterations; 0 behaves like the original ModPoly.
 #' @param max_iter Maximum number of iterations. Default is 100.
 #' @param tol Convergence tolerance on the relative change of the residual
 #'   standard deviation between iterations. Default is `1e-4`.
@@ -410,6 +421,11 @@ spec_blc_splineAnchor <- function(.data,
 #' data("CoHAspec")
 #' spec_bl_splineIter(CoHAspec, wn_col = "Wavenumber", df = 8)
 #'
+#' # band-dense fingerprint region: stiffer spline, lower threshold
+#' CoHAspec |>
+#'   spec_bl_splineIter(wn_col = "Wavenumber", wn_min = 900, wn_max = 1800,
+#'                      df = 4, threshold = 0.5, max_iter = 200)
+#'
 #' @export
 spec_bl_splineIter <- function(.data,
                                wn_col = NULL,
@@ -417,15 +433,16 @@ spec_bl_splineIter <- function(.data,
                                wn_max = NULL,
                                df = 10,
                                spar = NULL,
+                               threshold = 1,
                                max_iter = 100,
                                tol = 1e-4,
                                is_abs = TRUE) {
 
-  .check_iter_args(df, spar, max_iter, tol)
+  .check_iter_args(df, spar, threshold, max_iter, tol)
   prep <- .spec_bl_prepare(.data, wn_col, wn_min, wn_max, is_abs)
 
   .spec_bl_apply(prep, function(y, x) {
-    .bl_spline_iter_vec(y, x, df = df, spar = spar,
+    .bl_spline_iter_vec(y, x, df = df, spar = spar, threshold = threshold,
                         max_iter = max_iter, tol = tol)
   }, corrected = FALSE)
 }
@@ -456,15 +473,16 @@ spec_blc_splineIter <- function(.data,
                                 wn_max = NULL,
                                 df = 10,
                                 spar = NULL,
+                                threshold = 1,
                                 max_iter = 100,
                                 tol = 1e-4,
                                 is_abs = TRUE) {
 
-  .check_iter_args(df, spar, max_iter, tol)
+  .check_iter_args(df, spar, threshold, max_iter, tol)
   prep <- .spec_bl_prepare(.data, wn_col, wn_min, wn_max, is_abs)
 
   .spec_bl_apply(prep, function(y, x) {
-    .bl_spline_iter_vec(y, x, df = df, spar = spar,
+    .bl_spline_iter_vec(y, x, df = df, spar = spar, threshold = threshold,
                         max_iter = max_iter, tol = tol)
   }, corrected = TRUE)
 }
