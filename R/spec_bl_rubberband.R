@@ -186,7 +186,7 @@ spec_bl_rubberband <- function(.data,
     extract_baseline(mat)
   } else {
     # Convert to absorbance first, then extract baseline
-    abs_data <- spec_trans2abs(mat, wn_col = !!rlang::sym(wn_col))
+    abs_data <- spec_trans2abs(mat, wn_col = wn_col)
     extract_baseline(abs_data)
   }
 }

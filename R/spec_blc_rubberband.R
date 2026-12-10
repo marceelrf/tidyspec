@@ -190,7 +190,7 @@ spec_blc_rubberband <- function(.data,
     apply_rubberband(mat)
   } else {
     # Convert to absorbance first, then apply correction
-    abs_data <- spec_trans2abs(mat, wn_col = !!rlang::sym(wn_col))
+    abs_data <- spec_trans2abs(mat, wn_col = wn_col)
     apply_rubberband(abs_data)
   }
 }

@@ -116,7 +116,7 @@ spec_blc_rollingBall <- function(.data,
     apply_rolling_ball(mat)
   } else {
     # Convert to absorbance first, then apply correction
-    abs_data <- spec_trans2abs(mat, wn_col = !!rlang::sym(wn_col))
+    abs_data <- spec_trans2abs(mat, wn_col = wn_col)
     apply_rolling_ball(abs_data)
   }
 }

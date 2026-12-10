@@ -1,3 +1,32 @@
+# tidyspec 0.5.0
+
+## New functions
+
+### `spec_bl_splineAnchor()` / `spec_blc_splineAnchor()`
+* **Anchor-point spline baseline**: Estimate (`spec_bl_`) or subtract (`spec_blc_`) a baseline by interpolating a cubic spline through anchor points
+* **Automatic anchors**: Minimum intensity within `n_windows` equally sized windows (default), always including both spectral ends
+* **User-defined anchors**: Supply wavenumbers of band-free regions via `anchors`
+* **Noise-robust anchors**: `anchor_halfwidth` takes the local minimum within +/- a wavenumber window around each anchor
+* **Spline type**: `"natural"` (default) or `"fmm"` via `spline_method`
+
+### `spec_bl_splineIter()` / `spec_blc_splineIter()`
+* **Iterative smoothing-spline baseline**: Spline analogue of the improved modified polynomial fitting (IModPoly; Zhao et al., 2007)
+* **Peak removal**: At each iteration, points above the fit plus one residual standard deviation are clipped, so the baseline stays within the noise instead of sinking below it
+* **Smoothness control**: `df` (default 10) or `spar`, passed to `stats::smooth.spline()`
+* **Convergence control**: `max_iter` and `tol`, with a warning if convergence is not reached
+* **Irregular baselines**: Handles curved or fluorescence-like backgrounds better than a single low-order polynomial
+
+## Enhancements
+
+* All new functions follow the existing `spec_bl_*` / `spec_blc_*` conventions (`wn_col`, `wn_min`, `wn_max`, `is_abs`) and integrate with `set_spec_wn()`
+* `spec_blc_*` functions are computed as the original spectrum minus the corresponding `spec_bl_*` baseline, ensuring consistency between both outputs
+* Splines are fitted on the actual wavenumber values, so they work with ascending or descending wavenumber order and with missing values (`NA`)
+* No new package dependencies (only `stats`)
+
+## Bug fixes
+
+* Fixed the `is_abs = FALSE` path in `spec_bl_rollingBall()`, `spec_blc_rollingBall()`, `spec_bl_rubberband()` and `spec_blc_rubberband()`, which passed `!!rlang::sym(wn_col)` to `spec_trans2abs()` outside a tidy-eval context
+
 # tidyspec 0.4.0
 
 ## New functions
